@@ -1,7 +1,7 @@
 # AGPC Companion App
 
 *A fan and organiser companion for the Australian Grand Prix at Albert Park —
-personalised content, live wayfinding, and event-control insights.*
+personalised content, live navigation, and event-control insights.*
 
 **A two-sided event companion for the Australian Grand Prix at Albert Park** — one app,
 two experiences: a personalised fan companion, and a passcode-gated Organiser control room.
@@ -16,7 +16,7 @@ and interaction design end-to-end rather than production infrastructure.
 
 ## Fan experience
 
-| Personalise on first visit | Wayfinding + live crowd heatmap | Location-pinned social feed |
+| Personalise on first visit | Navigation + live crowd heatmap | Location-pinned social feed |
 |---|---|---|
 | ![Onboarding](docs/screenshots/01-onboarding.png) | ![Heatmap](docs/screenshots/04-map-heatmap.png) | ![Social feed](docs/screenshots/06-social.png) |
 
@@ -34,7 +34,7 @@ and interaction design end-to-end rather than production infrastructure.
   gate scan that flips the pass to "Inside venue · re-entry allowed".
 - **Notification centre** — every targeted-comms push also lands in a persistent inbox
   (unread bell badge in the top bar) with map deep-links, so a missed toast is never lost.
-- **Wayfinding** — a geographically-accurate map of Albert Park, traced from real
+- **Navigation** — a geographically-accurate map of Albert Park, traced from real
   OpenStreetMap circuit, lake and parkland data (see [`lib/albertParkGeo.ts`](lib/albertParkGeo.ts))
   and rendered in the app's own dark, neon-accented style. Search bar, routing callouts
   ("Shortest route: 6 min walk, via Pedestrian Bridge 2 — avoids crossing the live track"),

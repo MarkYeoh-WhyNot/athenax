@@ -64,7 +64,7 @@ export default function MapPage() {
   return (
     <div className="min-h-full bg-ax-bg">
       <div className="px-4 pt-4 pb-4 space-y-3">
-        <h1 className="text-lg font-bold text-white px-1">Wayfinding</h1>
+        <h1 className="text-lg font-bold text-white px-1">Navigation</h1>
 
         {/* search bar */}
         <div className="relative">
