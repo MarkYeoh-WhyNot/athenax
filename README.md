@@ -34,11 +34,15 @@ and interaction design end-to-end rather than production infrastructure.
   gate scan that flips the pass to "Inside venue · re-entry allowed".
 - **Notification centre** — every targeted-comms push also lands in a persistent inbox
   (unread bell badge in the top bar) with map deep-links, so a missed toast is never lost.
-- **Wayfinding** — a stylised, colour-coded map of Albert Park with a search bar, routing
-  callouts ("Shortest route: 6 min walk, via Pedestrian Bridge 2 — avoids crossing the live
-  track"), and amenity pins for toilets, first aid and water.
-- **Crowd heatmap** — the same map re-rendered as a live density heatmap, with a fan-facing
-  tip banner ("X is busy — try Y instead") when a precinct is over capacity.
+- **Wayfinding** — a geographically-accurate map of Albert Park, traced from real
+  OpenStreetMap circuit, lake and parkland data (see [`lib/albertParkGeo.ts`](lib/albertParkGeo.ts))
+  and rendered in the app's own dark, neon-accented style. Search bar, routing callouts
+  ("Shortest route: 6 min walk, via Pedestrian Bridge 2 — avoids crossing the live track"),
+  and amenity pins for toilets, first aid and water.
+- **Crowd heatmap** — the same map re-rendered as a live density field: per-zone readings
+  are gaussian-blurred and alpha-fused into one continuous heatmap (rather than separate
+  blobs), the base map dims to let the heat pop, and a fan-facing tip banner ("X is busy —
+  try Y instead") appears when a precinct is over capacity.
 - **Social feed** — location-tagged posts auto-pinned to the nearest precinct, with likes
   and a "post from here" composer.
 - **Safety SOS** — a persistent hold-to-confirm button that opens a live dispatch timeline
@@ -105,6 +109,11 @@ system — every design choice reflects that:
   and held in a single Zustand store ([`lib/store.ts`](lib/store.ts)). "Live" behaviour —
   crowd density drifting, push notifications arriving, the map's location dot moving — is
   simulated with timers in [`lib/simulate.ts`](lib/simulate.ts).
+- **The map is real geography, not an abstract layout.** Circuit, lake and parkland
+  boundaries are traced from actual OpenStreetMap relations and projected into the app's
+  shared 0–100 coordinate grid ([`lib/albertParkGeo.ts`](lib/albertParkGeo.ts)), so every
+  precinct, POI and crowd zone in `mockData.ts` is calibrated against the real park layout
+  rather than a stylised placeholder.
 - **One event stream powers personalisation, gamification *and* analytics.** Every
   interaction — a POI tap, a navigation, a post, a gate scan, an SOS — flows through a
   single `trackEvent()` call ([`lib/analytics.ts`](lib/analytics.ts)). Paddock Points,
@@ -154,7 +163,7 @@ What's mocked here and what it would take to make it real:
 | Client-side passcode gate | Supabase Auth, staff role claim, Row-Level Security |
 | In-memory Zustand store | Postgres + realtime subscriptions (e.g. Supabase Realtime) |
 | Simulated crowd density | Venue sensor / turnstile data feeding a live density service |
-| Hand-drawn SVG map | Real GIS layer (Mapbox/Google Maps) with georeferenced precincts |
+| Real-geography SVG map (static) | Live GIS layer (Mapbox/Google Maps) with georeferenced, pannable/zoomable precincts |
 | Local push toasts | Actual push notification infrastructure (FCM/APNs) |
 | Mocked social posts | Real image upload + moderation pipeline |
 | Decorative SVG entry pass | Signed, rotating QR codes validated at gate hardware |

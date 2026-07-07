@@ -1,6 +1,7 @@
 "use client"
 
 import { Utensils, ShoppingBag, TrainFront, Flag, Droplets, HeartPulse, DoorClosed } from "lucide-react"
+import AlbertParkBaseMap from "./AlbertParkBaseMap"
 import CrowdHeatmap from "./CrowdHeatmap"
 import { useGpStore } from "@/lib/store"
 import { poiById, PRECINCTS, type AmenityKind, type Poi, type PoiType } from "@/lib/mockData"
@@ -39,39 +40,18 @@ export default function AlbertParkMap({
   return (
     <div className="relative w-full aspect-square rounded-2xl overflow-hidden ring-1 ring-ax-border">
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
-        {/* parkland */}
-        <rect width="100" height="100" fill="#0f1a13" />
-        <rect width="100" height="100" fill="#132a1f" opacity="0.6" />
+        {/* real Albert Park base map (parkland, lake, circuit, pit, start/finish) */}
+        <AlbertParkBaseMap />
 
-        {/* the lake */}
-        <path
-          d="M38 34 Q52 26 60 40 Q66 52 56 60 Q44 66 36 56 Q30 46 38 34 Z"
-          fill="#1a2b4a"
-          stroke="#2d4470"
-          strokeWidth="0.6"
+        {/* dim layer — fades in under the heatmap so the heat field pops */}
+        <rect
+          width="100"
+          height="100"
+          fill="#05080a"
+          opacity={heatmapOn ? 0.45 : 0}
+          pointerEvents="none"
+          style={{ transition: "opacity 0.4s ease" }}
         />
-        <text x="46" y="48" fontSize="3.2" fill="#5b7aa5" fontStyle="italic">
-          Albert Park Lake
-        </text>
-
-        {/* the circuit */}
-        <path
-          d="M22 82 L22 40 Q22 30 32 28 L64 22 Q76 20 80 32 L86 62 Q88 76 76 82 L30 88 Q22 88 22 82 Z"
-          fill="none"
-          stroke="#e8e8ee"
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-          opacity="0.85"
-        />
-        <path
-          d="M22 82 L22 40 Q22 30 32 28 L64 22 Q76 20 80 32 L86 62 Q88 76 76 82 L30 88 Q22 88 22 82 Z"
-          fill="none"
-          stroke="#ee2a8c"
-          strokeWidth="0.5"
-          strokeDasharray="1.5 1.5"
-        />
-        {/* start/finish */}
-        <rect x="34" y="82" width="4" height="4" fill="#fff" opacity="0.9" />
 
         {/* official precinct zones, coloured per the Visitor Map legend */}
         <defs>
@@ -126,9 +106,9 @@ export default function AlbertParkMap({
             key={p.id}
             onClick={() => onPoiTap(p)}
             style={{ left: `${p.x}%`, top: `${p.y}%` }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group ${
+            className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group transition-opacity duration-300 ${
               isTarget ? "z-20" : "z-10"
-            }`}
+            } ${heatmapOn && !isPrecinct ? "opacity-40" : ""}`}
             aria-label={p.name}
           >
             <span

@@ -14,6 +14,7 @@ import {
   sessionById,
   formatMin,
   DEMO_DAY,
+  LEVELS,
   type FeedCardData,
 } from "@/lib/mockData"
 import { useGpStore } from "@/lib/store"
@@ -56,6 +57,7 @@ export default function HomePage() {
 
   const fan = fanTypeById(fanType)
   const recPrecinct = fan ? precinctById(fan.recommendedPrecinctId) : null
+  const levelName = LEVELS.reduce((acc, l) => (points >= l.min ? l.name : acc), LEVELS[0].name)
 
   const recommendedCard: FeedCardData | null = recPrecinct
     ? {
@@ -137,7 +139,7 @@ export default function HomePage() {
             <Trophy className="h-5 w-5 text-amber-400 shrink-0" />
             <div className="min-w-0">
               <p className="text-sm font-bold text-white">Rewards</p>
-              <p className="text-[10px] text-white/40 truncate">{points} Paddock Points</p>
+              <p className="text-[10px] text-white/40 truncate">{levelName} rank</p>
             </div>
           </Link>
         </div>
