@@ -49,6 +49,10 @@ and interaction design end-to-end rather than production infrastructure.
   ("Alert received → security notified → officer dispatched → backup en route") with the
   fan's shared location — and raises a live incident in the organiser control room.
 
+<p align="center">
+  <img src="docs/screenshots/07-sos.png" width="270" alt="Safety SOS live dispatch timeline, showing location shared and a step-by-step response from Event Control" />
+</p>
+
 | Race Weekend schedule | Entry pass + gate scan | Notification inbox |
 |---|---|---|
 | ![Schedule](docs/screenshots/11-schedule.png) | ![Tickets](docs/screenshots/12-tickets.png) | ![Notifications](docs/screenshots/13-notifications.png) |
