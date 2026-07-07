@@ -9,7 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // AthenaX / AGP 2026 dark premium theme
+        // AGPC Companion App / AGP 2026 dark premium theme
         ax: {
           bg: "#0a0714",
           panel: "#150e24",

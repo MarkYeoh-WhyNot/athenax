@@ -1,4 +1,7 @@
-# AthenaX
+# AGPC Companion App
+
+*A fan and organiser companion for the Australian Grand Prix at Albert Park —
+personalised content, live wayfinding, and event-control insights.*
 
 **A two-sided event companion for the Australian Grand Prix at Albert Park** — one app,
 two experiences: a personalised fan companion, and a passcode-gated Organiser control room.

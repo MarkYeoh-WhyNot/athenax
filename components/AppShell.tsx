@@ -30,7 +30,7 @@ function TopBar() {
         <div className="flex items-center gap-1.5">
           <Flag className="h-4 w-4 text-white" />
           <span className="text-white font-extrabold tracking-wide text-[15px]">
-            ATHENA<span className="text-white/70">X</span>
+            AGPC <span className="text-white/70 font-semibold">Companion</span>
           </span>
         </div>
 
