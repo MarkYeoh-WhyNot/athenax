@@ -14,6 +14,7 @@ export default function SosButton() {
   const advance = useGpStore((s) => s.advanceSos)
   const resolve = useGpStore((s) => s.resolveSos)
   const userLoc = useGpStore((s) => s.userLoc)
+  const addIncident = useGpStore((s) => s.addIncident)
 
   const [holding, setHolding] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -36,6 +37,14 @@ export default function SosButton() {
     if (t >= 1) {
       trigger()
       trackEvent("sos", { label: "SOS activated" })
+      // Raise a live incident in the organiser control room.
+      addIncident({
+        kind: "sos",
+        title: `SOS ping — fan near ${nearest?.name ?? "Albert Park"}`,
+        poiId: nearest?.id ?? "melbourne-junction",
+        severity: "high",
+        firstLog: "SOS ping received from fan app with shared location",
+      })
       setHolding(false)
       setProgress(0)
       return

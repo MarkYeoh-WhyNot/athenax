@@ -25,7 +25,15 @@ and interaction design end-to-end rather than production infrastructure.
   personalises the Home feed from the very first tap.
 - **Home** — a live "Crowd right now" panel across all five official precincts
   (Trackside Green, Pit Stop Park, Lakeside, Melbourne Junction, Motorsport Straight),
-  a dynamically-generated recommendation card, and scheduled targeted-comms push notifications.
+  a dynamically-generated recommendation card, quick access to ticket and rewards, and an
+  "up next in your day" card driven by the schedule.
+- **Race Weekend schedule** — the full Thu–Sun timetable (F1, Supercars, Porsche Cup,
+  concerts) with a ticking event clock, live **NOW** / **UP NEXT** highlighting, and a
+  starrable "My Day" personal itinerary.
+- **Tickets & entry pass** — a 4-day park pass with gate and zone details and a simulated
+  gate scan that flips the pass to "Inside venue · re-entry allowed".
+- **Notification centre** — every targeted-comms push also lands in a persistent inbox
+  (unread bell badge in the top bar) with map deep-links, so a missed toast is never lost.
 - **Wayfinding** — a stylised, colour-coded map of Albert Park with a search bar, routing
   callouts ("Shortest route: 6 min walk, via Pedestrian Bridge 2 — avoids crossing the live
   track"), and amenity pins for toilets, first aid and water.
@@ -35,18 +43,33 @@ and interaction design end-to-end rather than production infrastructure.
   and a "post from here" composer.
 - **Safety SOS** — a persistent hold-to-confirm button that opens a live dispatch timeline
   ("Alert received → security notified → officer dispatched → backup en route") with the
-  fan's shared location.
+  fan's shared location — and raises a live incident in the organiser control room.
+
+| Race Weekend schedule | Entry pass + gate scan | Notification inbox |
+|---|---|---|
+| ![Schedule](docs/screenshots/11-schedule.png) | ![Tickets](docs/screenshots/12-tickets.png) | ![Notifications](docs/screenshots/13-notifications.png) |
+
+### Paddock Points (gamification)
+
+Every fan interaction already flows through one event stream — gamification is a thin
+layer on top of it. Exploring precincts, planning My Day, posting, and scanning in all
+earn **Paddock Points**, which climb levels (Rookie → Front Row → Podium Contender →
+Race Legend), unlock badges (Circuit Explorer, Race Strategist, Lights Out…), and build
+toward a mock sponsor redemption at the Merchandise Superstore. One deliberate rule:
+**safety features never earn points** — the SOS button is worth zero, always.
 
 <p align="center">
-  <img src="docs/screenshots/05-poi-sheet.png" width="270" alt="Precinct detail sheet" />
+  <img src="docs/screenshots/14-rewards.png" width="270" alt="Paddock Points rewards screen" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/07-sos.png" width="270" alt="SOS dispatch timeline" />
+  <img src="docs/screenshots/05-poi-sheet.png" width="270" alt="Precinct detail sheet" />
 </p>
 
 ## Organiser control room
 
-Gated behind a staff passcode — Fan is the default and always free; Organiser mode (and
-the Insights tab entirely) only unlocks after entering the staff passcode.
+Gated behind a staff passcode — Fan is the default and always free; the entire control
+room (Incidents and Insights tabs) only appears after entering the staff passcode. The
+tab bar itself is role-aware: fans see Home · Map · Schedule · Social, authorised staff
+see Home · Map · Incidents · Insights.
 
 <p align="center">
   <img src="docs/screenshots/08-staff-unlock.png" width="270" alt="Staff passcode gate" />
@@ -54,15 +77,24 @@ the Insights tab entirely) only unlocks after entering the staff passcode.
   <img src="docs/screenshots/09-organiser-map.png" width="270" alt="Operations dashboard" />
 </p>
 
-- **Operations dashboard** — live attendance, busiest precinct, and active safety-alert
-  counts, plus a severity-coloured alert feed generated from real-time crowd density and
-  SOS events ("Crush risk building at Lakeside entrance", "Melbourne Junction approaching
+- **Operations dashboard** — live attendance, busiest precinct, and open-incident counts,
+  plus a severity-coloured alert feed generated from real-time crowd density and SOS
+  events ("Crush risk building at Lakeside entrance", "Melbourne Junction approaching
   capacity").
-- **Fan Insights** — engagement mix, where fans are engaging right now, most-used routes,
-  average queue time, and live crowd density — all derived from the same in-app event
-  stream that every fan interaction feeds into.
+- **Incident Manager** — a live acknowledge → dispatch → resolve workflow. Incidents flow
+  in from real app activity: a fan holding the SOS button raises one instantly with their
+  shared location, and sustained crowd-density spikes raise congestion incidents. Every
+  action appends to a timestamped dispatch log.
+- **Fan Insights** — engagement mix (now including My Day adds, gate scans and badges),
+  where fans are engaging right now, most-used routes, average queue time, and live crowd
+  density — all derived from the same in-app event stream that every fan interaction
+  feeds into.
 
-![Fan Insights dashboard](docs/screenshots/10-insights.png)
+<p align="center">
+  <img src="docs/screenshots/15-incidents.png" width="270" alt="Incident manager workflow" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/10-insights.png" width="270" alt="Fan Insights dashboard" />
+</p>
 
 ## Why it's built this way
 
@@ -73,11 +105,12 @@ system — every design choice reflects that:
   and held in a single Zustand store ([`lib/store.ts`](lib/store.ts)). "Live" behaviour —
   crowd density drifting, push notifications arriving, the map's location dot moving — is
   simulated with timers in [`lib/simulate.ts`](lib/simulate.ts).
-- **One event stream powers personalisation *and* analytics.** Every interaction — a POI
-  tap, a navigation, a post, an SOS — flows through a single `trackEvent()` call
-  ([`lib/analytics.ts`](lib/analytics.ts)). The Organiser Insights dashboard is a pure
-  reducer over that same stream, which is the point: the fan experience and the
-  organiser's understanding of fan behaviour are the same data, viewed from two sides.
+- **One event stream powers personalisation, gamification *and* analytics.** Every
+  interaction — a POI tap, a navigation, a post, a gate scan, an SOS — flows through a
+  single `trackEvent()` call ([`lib/analytics.ts`](lib/analytics.ts)). Paddock Points,
+  badge unlocks and the Organiser Insights dashboard are all derived from that same
+  stream, which is the point: the fan experience, the engagement loop, and the
+  organiser's understanding of fan behaviour are the same data, viewed from three sides.
 - **The Organiser gate is intentionally honest about its limits.** The staff passcode
   (demo: `2026`) is a client-side check — it demonstrates the access-control *UX*, not real
   security. In production this becomes Supabase Auth with a staff role claim, Row-Level
@@ -98,14 +131,17 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Pick a fan type, then explore Home →
-Map → Social. Tap **Organiser** in the top bar and enter `2026` to see the control room.
+Schedule (star some sessions) → Map (visit all five precincts) → Tickets (scan in) →
+Rewards. Tap **Organiser** in the top bar and enter `2026` to open the control room —
+then hold the SOS button as a fan and watch it appear in the Incident Manager.
 
 ## Project structure
 
 ```
-app/            # Home, Map, Social, Insights routes (Next.js App Router)
+app/            # Home, Map, Schedule, Social, Tickets, Notifications,
+                #   Rewards, Incidents, Insights routes (Next.js App Router)
 components/     # UI: map, feed cards, SOS, staff unlock, organiser panel, app shell
-lib/            # Zustand store, mock data, event simulation, analytics
+lib/            # Zustand store, mock data, event simulation, analytics + gamification
 docs/           # Screenshots used in this README
 ```
 
@@ -121,6 +157,8 @@ What's mocked here and what it would take to make it real:
 | Hand-drawn SVG map | Real GIS layer (Mapbox/Google Maps) with georeferenced precincts |
 | Local push toasts | Actual push notification infrastructure (FCM/APNs) |
 | Mocked social posts | Real image upload + moderation pipeline |
+| Decorative SVG entry pass | Signed, rotating QR codes validated at gate hardware |
+| Client-side points/badges | Server-side points ledger with anti-abuse validation |
 
 ## License
 

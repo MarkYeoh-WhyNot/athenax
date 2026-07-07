@@ -1,6 +1,7 @@
 "use client"
 
-import { ShieldAlert, AlertTriangle, CheckCircle2 } from "lucide-react"
+import Link from "next/link"
+import { ShieldAlert, AlertTriangle, CheckCircle2, Siren, ChevronRight } from "lucide-react"
 import { useGpStore } from "@/lib/store"
 import { PRECINCTS } from "@/lib/mockData"
 
@@ -21,7 +22,7 @@ const SEVERITY_ICON: Record<Severity, typeof ShieldAlert> = {
 export default function OperatorPanel() {
   const zones = useGpStore((s) => s.crowdZones)
   const sos = useGpStore((s) => s.sos)
-  const events = useGpStore((s) => s.events)
+  const incidents = useGpStore((s) => s.incidents)
 
   const precinctZones = PRECINCTS.map((pr) => ({
     precinct: pr,
@@ -30,7 +31,7 @@ export default function OperatorPanel() {
   const busiest = [...precinctZones].sort((a, b) => b.density - a.density)[0]
   const avg = zones.reduce((s, z) => s + z.density, 0) / zones.length
 
-  const sosCount = events.filter((e) => e.type === "sos").length
+  const openIncidents = incidents.filter((i) => i.status !== "resolved").length
   const attendance = Math.round(38000 + avg * 9000)
 
   type Alert = { id: string; severity: Severity; text: string }
@@ -69,8 +70,8 @@ export default function OperatorPanel() {
           <p className="text-[11px] text-white/40">busiest precinct</p>
         </div>
         <div>
-          <p className={`text-2xl font-bold ${sosCount > 0 ? "text-red-400" : "text-white"}`}>{sosCount}</p>
-          <p className="text-[11px] text-white/40">safety alerts</p>
+          <p className={`text-2xl font-bold ${openIncidents > 0 ? "text-red-400" : "text-white"}`}>{openIncidents}</p>
+          <p className="text-[11px] text-white/40">open incidents</p>
         </div>
       </div>
 
@@ -88,6 +89,14 @@ export default function OperatorPanel() {
           )
         })}
       </div>
+
+      <Link
+        href="/incidents"
+        className="mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-white/10 text-white text-sm font-semibold py-2.5"
+      >
+        <Siren className="h-4 w-4 text-red-400" /> Open incident manager
+        <ChevronRight className="h-4 w-4 text-white/40" />
+      </Link>
     </div>
   )
 }

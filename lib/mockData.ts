@@ -63,6 +63,7 @@ export type FeedCardData = {
 export type PushMessage = {
   title: string
   body: string
+  poiId?: string // deep-link target for the notification centre
 }
 
 export type Precinct = {
@@ -178,7 +179,200 @@ export const FEED_CARDS: FeedCardData[] = [
 
 // Scheduled targeted-comms pushes (fired on a timer by the simulator).
 export const PUSH_QUEUE: PushMessage[] = [
-  { title: "🏁 Grid walk in 10 minutes", body: "Drivers on track soon — Motorsport Straight filling fast." },
-  { title: "🎁 Flash giveaway at Melbourne Junction", body: "First 50 fans get a team cap. Low wait right now!" },
-  { title: "🚦 Practice 2 is GO", body: "Cars are on track. Pit Stop Park has the best sightlines." },
+  { title: "🏁 Grid walk in 10 minutes", body: "Drivers on track soon — Motorsport Straight filling fast.", poiId: "motorsport-straight" },
+  { title: "🎁 Flash giveaway at Melbourne Junction", body: "First 50 fans get a team cap. Low wait right now!", poiId: "melbourne-junction" },
+  { title: "🚦 Practice 2 is GO", body: "Cars are on track. Pit Stop Park has the best sightlines.", poiId: "pitstop-park" },
+]
+
+// ---------------------------------------------------------------------------
+// Event schedule
+// ---------------------------------------------------------------------------
+
+export type EventDay = "thu" | "fri" | "sat" | "sun"
+export type SessionCategory = "f1" | "supercars" | "support" | "entertainment"
+
+export type ScheduleSession = {
+  id: string
+  day: EventDay
+  startMin: number // minutes since midnight
+  endMin: number
+  title: string
+  category: SessionCategory
+  poiId: string
+}
+
+export const EVENT_DAYS: { id: EventDay; label: string }[] = [
+  { id: "thu", label: "Thu" },
+  { id: "fri", label: "Fri" },
+  { id: "sat", label: "Sat" },
+  { id: "sun", label: "Sun" },
+]
+
+export const CATEGORY_META: Record<SessionCategory, { label: string; color: string }> = {
+  f1: { label: "Formula 1", color: "#ee2a8c" },
+  supercars: { label: "Supercars", color: "#f2c14e" },
+  support: { label: "Support", color: "#0e9f8e" },
+  entertainment: { label: "Entertainment", color: "#9b8bd9" },
+}
+
+// The demo clock starts on Practice Day at 12:45pm (F1 Practice 1 is live)
+// and ticks forward one minute per real minute via the simulator.
+export const DEMO_DAY: EventDay = "fri"
+export const DEMO_START_MIN = 765 // 12:45
+
+export const SCHEDULE_SESSIONS: ScheduleSession[] = [
+  // Thursday — opening day
+  { id: "thu-forum", day: "thu", startMin: 660, endMin: 720, title: "F1 Fan Forum", category: "entertainment", poiId: "lakeside" },
+  { id: "thu-sc-p1", day: "thu", startMin: 790, endMin: 850, title: "Supercars Practice 1", category: "supercars", poiId: "motorsport-straight" },
+  { id: "thu-academy", day: "thu", startMin: 900, endMin: 945, title: "Driver Academy Showcase", category: "support", poiId: "driver-academy" },
+  { id: "thu-concert", day: "thu", startMin: 1080, endMin: 1200, title: "Opening Night Concert", category: "entertainment", poiId: "lakeside" },
+
+  // Friday — Practice Day (demo day)
+  { id: "fri-porsche-p", day: "fri", startMin: 585, endMin: 615, title: "Porsche Carrera Cup Practice", category: "support", poiId: "porsche-paddock" },
+  { id: "fri-sc-p2", day: "fri", startMin: 645, endMin: 705, title: "Supercars Practice 2", category: "supercars", poiId: "motorsport-straight" },
+  { id: "fri-signing", day: "fri", startMin: 720, endMin: 765, title: "Driver Signing Session", category: "entertainment", poiId: "melbourne-junction" },
+  { id: "fri-f1-p1", day: "fri", startMin: 750, endMin: 810, title: "F1 Practice 1", category: "f1", poiId: "motorsport-straight" },
+  { id: "fri-sc-q", day: "fri", startMin: 845, endMin: 875, title: "Supercars Qualifying", category: "supercars", poiId: "motorsport-straight" },
+  { id: "fri-porsche-r1", day: "fri", startMin: 910, endMin: 940, title: "Porsche Carrera Cup Race 1", category: "support", poiId: "motorsport-straight" },
+  { id: "fri-f1-p2", day: "fri", startMin: 960, endMin: 1020, title: "F1 Practice 2", category: "f1", poiId: "motorsport-straight" },
+  { id: "fri-fanforum", day: "fri", startMin: 1050, endMin: 1110, title: "Fan Forum — Team Principals", category: "entertainment", poiId: "lakeside" },
+  { id: "fri-concert", day: "fri", startMin: 1140, endMin: 1260, title: "Lakeside Festival Headliner", category: "entertainment", poiId: "lakeside" },
+
+  // Saturday — Qualifying Day
+  { id: "sat-porsche-r2", day: "sat", startMin: 720, endMin: 750, title: "Porsche Carrera Cup Race 2", category: "support", poiId: "motorsport-straight" },
+  { id: "sat-f1-p3", day: "sat", startMin: 780, endMin: 840, title: "F1 Practice 3", category: "f1", poiId: "motorsport-straight" },
+  { id: "sat-sc-r1", day: "sat", startMin: 885, endMin: 915, title: "Supercars Race 1", category: "supercars", poiId: "motorsport-straight" },
+  { id: "sat-f1-q", day: "sat", startMin: 960, endMin: 1020, title: "F1 Qualifying", category: "f1", poiId: "motorsport-straight" },
+  { id: "sat-concert", day: "sat", startMin: 1110, endMin: 1230, title: "Saturday Night Concert", category: "entertainment", poiId: "lakeside" },
+
+  // Sunday — Race Day
+  { id: "sun-parade", day: "sun", startMin: 690, endMin: 720, title: "Drivers' Parade", category: "f1", poiId: "motorsport-straight" },
+  { id: "sun-porsche-r3", day: "sun", startMin: 750, endMin: 780, title: "Porsche Carrera Cup Race 3", category: "support", poiId: "motorsport-straight" },
+  { id: "sun-sc-r2", day: "sun", startMin: 795, endMin: 825, title: "Supercars Race 2", category: "supercars", poiId: "motorsport-straight" },
+  { id: "sun-gp", day: "sun", startMin: 900, endMin: 1020, title: "FORMULA 1 AUSTRALIAN GRAND PRIX", category: "f1", poiId: "motorsport-straight" },
+  { id: "sun-podium", day: "sun", startMin: 1035, endMin: 1065, title: "Podium Celebrations", category: "f1", poiId: "motorsport-straight" },
+]
+
+export const sessionById = (id: string) => SCHEDULE_SESSIONS.find((s) => s.id === id)
+
+export const formatMin = (min: number) => {
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  const ampm = h >= 12 ? "pm" : "am"
+  const h12 = h % 12 === 0 ? 12 : h % 12
+  return `${h12}:${m.toString().padStart(2, "0")}${ampm}`
+}
+
+// ---------------------------------------------------------------------------
+// Ticket / entry pass
+// ---------------------------------------------------------------------------
+
+export const TICKET = {
+  holder: "Alex Nguyen",
+  tier: "4-Day Park Pass",
+  zone: "General Admission — all precincts",
+  gate: "Gate 1 · Canterbury Road",
+  gatePoiId: "southern-cross-trams", // nearest mapped point to Gate 1
+  ref: "AGP26-441972",
+}
+
+// ---------------------------------------------------------------------------
+// Incidents (organiser control room)
+// ---------------------------------------------------------------------------
+
+export type IncidentKind = "sos" | "crowd" | "medical"
+export type IncidentStatus = "new" | "acknowledged" | "dispatched" | "resolved"
+export type IncidentSeverity = "high" | "medium" | "low"
+export type IncidentLogEntry = { ts: number; text: string }
+
+export type Incident = {
+  id: string
+  kind: IncidentKind
+  title: string
+  poiId: string
+  severity: IncidentSeverity
+  status: IncidentStatus
+  createdAt: number
+  log: IncidentLogEntry[]
+}
+
+const m = (mins: number) => Date.now() - mins * 60_000
+
+export const SEED_INCIDENTS: Incident[] = [
+  {
+    id: "inc-seed-1",
+    kind: "crowd",
+    title: "Crush risk at Melbourne Junction entrance",
+    poiId: "melbourne-junction",
+    severity: "high",
+    status: "new",
+    createdAt: m(3),
+    log: [{ ts: m(3), text: "Density sensors flagged sustained overcrowding" }],
+  },
+  {
+    id: "inc-seed-2",
+    kind: "crowd",
+    title: "Congestion at Gate 1 tram stop",
+    poiId: "southern-cross-trams",
+    severity: "medium",
+    status: "acknowledged",
+    createdAt: m(9),
+    log: [
+      { ts: m(9), text: "Queue length exceeded threshold at tram boarding" },
+      { ts: m(7), text: "Acknowledged by Event Control" },
+    ],
+  },
+  {
+    id: "inc-seed-3",
+    kind: "medical",
+    title: "Fan feeling faint near First Aid post",
+    poiId: "amenity-first-aid-1",
+    severity: "medium",
+    status: "dispatched",
+    createdAt: m(18),
+    log: [
+      { ts: m(18), text: "Reported via roaming steward radio" },
+      { ts: m(16), text: "Acknowledged by Event Control" },
+      { ts: m(14), text: "St John responders dispatched" },
+    ],
+  },
+]
+
+// ---------------------------------------------------------------------------
+// Gamification — Paddock Points
+// ---------------------------------------------------------------------------
+
+// Points per tracked event type. SOS is deliberately 0 — emergencies are
+// never gamified. (Keyed by string to avoid a circular import with store.ts.)
+export const POINT_VALUES: Record<string, number> = {
+  view: 1,
+  poi_tap: 5,
+  navigate: 10,
+  like: 5,
+  post: 25,
+  push_open: 10,
+  schedule_add: 10,
+  ticket_scan: 50,
+  sos: 0,
+  incident_update: 0,
+  badge_unlock: 0,
+}
+
+export const BADGE_BONUS = 25 // extra points per badge unlocked
+
+export const LEVELS: { name: string; min: number }[] = [
+  { name: "Rookie", min: 0 },
+  { name: "Front Row", min: 100 },
+  { name: "Podium Contender", min: 250 },
+  { name: "Race Legend", min: 500 },
+]
+
+export type BadgeDef = { id: string; name: string; emoji: string; description: string }
+
+export const BADGES: BadgeDef[] = [
+  { id: "first-post", name: "Paddock Papped", emoji: "📸", description: "Share your first post on the Fan Feed." },
+  { id: "explorer", name: "Circuit Explorer", emoji: "🧭", description: "Check in at all five precincts on the map." },
+  { id: "planner", name: "Race Strategist", emoji: "📋", description: "Add three sessions to My Day." },
+  { id: "scanned-in", name: "Lights Out", emoji: "🎟️", description: "Scan your pass at the gate." },
+  { id: "superfan", name: "Superfan", emoji: "🏆", description: "Earn 250 Paddock Points." },
 ]

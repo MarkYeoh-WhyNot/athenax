@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect } from "react"
+import Link from "next/link"
 import { Toaster } from "sonner"
-import { Flag, Lock, LockOpen } from "lucide-react"
+import { Flag, Lock, LockOpen, Bell } from "lucide-react"
 import MobileFrame from "@/components/MobileFrame"
 import BottomNav from "@/components/BottomNav"
 import SosButton from "@/components/SosButton"
@@ -17,6 +18,9 @@ function TopBar() {
   const setRole = useGpStore((s) => s.setRole)
   const openStaffUnlock = useGpStore((s) => s.openStaffUnlock)
   const lockOperator = useGpStore((s) => s.lockOperator)
+  const unreadCount = useGpStore(
+    (s) => s.notifications.filter((n) => !n.read).length
+  )
 
   // Fan is always free. Organiser requires a passcode until authorised for the session.
   const onSelectOrganiser = () => {
@@ -35,6 +39,20 @@ function TopBar() {
         </div>
 
         <div className="flex items-center gap-2">
+          {role === "fan" && (
+            <Link
+              href="/notifications"
+              aria-label={`Notifications${unreadCount ? ` — ${unreadCount} unread` : ""}`}
+              className="relative h-7 w-7 shrink-0 rounded-full bg-black/25 text-white/90 flex items-center justify-center"
+            >
+              <Bell className="h-3.5 w-3.5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-0.5 rounded-full bg-white text-ax-magenta text-[9px] font-bold flex items-center justify-center">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </Link>
+          )}
           <div className="flex bg-black/25 rounded-full p-0.5 text-[11px] font-semibold">
             <button
               onClick={() => setRole("fan")}

@@ -2,21 +2,30 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Map, Camera, BarChart3 } from "lucide-react"
+import { Home, Map, Camera, BarChart3, CalendarDays, Siren } from "lucide-react"
 import { useGpStore } from "@/lib/store"
 
-const TABS = [
-  { href: "/", label: "Home", icon: Home, operatorOnly: false },
-  { href: "/map", label: "Map", icon: Map, operatorOnly: false },
-  { href: "/social", label: "Social", icon: Camera, operatorOnly: false },
-  { href: "/insights", label: "Insights", icon: BarChart3, operatorOnly: true },
+// The tab bar is role-aware: fans get the visitor journey, authorised staff
+// get the control room. Tickets / Notifications / Rewards hang off the top
+// bar and Home rather than crowding the tab bar.
+const FAN_TABS = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/map", label: "Map", icon: Map },
+  { href: "/schedule", label: "Schedule", icon: CalendarDays },
+  { href: "/social", label: "Social", icon: Camera },
+]
+
+const OPERATOR_TABS = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/map", label: "Map", icon: Map },
+  { href: "/incidents", label: "Incidents", icon: Siren },
+  { href: "/insights", label: "Insights", icon: BarChart3 },
 ]
 
 export default function BottomNav() {
   const pathname = usePathname()
   const role = useGpStore((s) => s.role)
-  // Insights is part of the protected control room — only show it to authorised staff.
-  const tabs = TABS.filter((t) => !t.operatorOnly || role === "operator")
+  const tabs = role === "operator" ? OPERATOR_TABS : FAN_TABS
   return (
     <nav className="absolute bottom-0 inset-x-0 z-20 bg-ax-panel/95 backdrop-blur border-t border-ax-border h-[68px] flex items-stretch">
       {tabs.map(({ href, label, icon: Icon }) => {

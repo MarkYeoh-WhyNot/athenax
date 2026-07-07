@@ -14,6 +14,10 @@ const ENGAGE_LABEL: Record<string, string> = {
   post: "Posts",
   like: "Likes",
   push_open: "Push opens",
+  schedule_add: "My Day adds",
+  ticket_scan: "Gate scans",
+  badge_unlock: "Badges earned",
+  incident_update: "Incident actions",
   sos: "Safety",
 }
 
